@@ -1,7 +1,11 @@
-import pandas as pd 
-from src.config import input_path, engine
+from typing import Optional
 
-def order_items():
-    df = pd.read_csv(input_path/"olist_order_items_dataset.csv")
-    df.to_sql("order_items_raw", engine, if_exists = "replace", index=False)
-    return df
+import pandas as pd
+from sqlalchemy.engine import Engine
+
+from src.ingestion.base import DATASET_REGISTRY, ingest_csv
+
+
+def order_items(engine: Optional[Engine] = None) -> pd.DataFrame:
+    filename, table_name = DATASET_REGISTRY["order_items"]
+    return ingest_csv(filename, table_name, engine=engine)

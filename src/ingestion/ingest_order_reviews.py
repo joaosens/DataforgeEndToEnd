@@ -1,6 +1,11 @@
-import pandas as pd 
-from src.config import PATH, engine
+from typing import Optional
 
-def reviews():
-    df = pd.read_csv(PATH/"olist_order_reviews_dataset.csv")
-    df.to_sql("reviews_raw", engine, if_exists = "append", index=False)
+import pandas as pd
+from sqlalchemy.engine import Engine
+
+from src.ingestion.base import DATASET_REGISTRY, ingest_csv
+
+
+def reviews(engine: Optional[Engine] = None) -> pd.DataFrame:
+    filename, table_name = DATASET_REGISTRY["reviews"]
+    return ingest_csv(filename, table_name, engine=engine)

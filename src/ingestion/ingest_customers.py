@@ -1,8 +1,11 @@
-import pandas as pd 
-from src.config import input_path, engine
+from typing import Optional
+
+import pandas as pd
+from sqlalchemy.engine import Engine
+
+from src.ingestion.base import DATASET_REGISTRY, ingest_csv
 
 
-def customers():
-    df = pd.read_csv(input_path/"olist_customers_dataset.csv")
-    df.to_sql("customers_raw", engine, if_exists = "replace", index=False)
-    return df
+def customers(engine: Optional[Engine] = None) -> pd.DataFrame:
+    filename, table_name = DATASET_REGISTRY["customers"]
+    return ingest_csv(filename, table_name, engine=engine)

@@ -1,7 +1,11 @@
-import pandas as pd 
-from src.config import input_path, engine
+from typing import Optional
 
-def geolocation():
-    df = pd.read_csv(input_path/"olist_geolocation_dataset.csv")
-    df.to_sql("geolocation_raw", engine, if_exists = "replace", index=False)
-    return df
+import pandas as pd
+from sqlalchemy.engine import Engine
+
+from src.ingestion.base import DATASET_REGISTRY, ingest_csv
+
+
+def geolocation(engine: Optional[Engine] = None) -> pd.DataFrame:
+    filename, table_name = DATASET_REGISTRY["geolocation"]
+    return ingest_csv(filename, table_name, engine=engine)

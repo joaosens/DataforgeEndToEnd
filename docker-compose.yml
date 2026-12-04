@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dataforge-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-olist}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - dataforge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-olist}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  pipeline:
+    image: python:3.11-slim
+    container_name: dataforge-pipeline
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      DB_BACKEND: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-olist}
+      GX_OPEN_DATA_DOCS: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt &&
+             python -m src.main --stage all --backend postgres"
+
+volumes:
+  dataforge_pgdata:

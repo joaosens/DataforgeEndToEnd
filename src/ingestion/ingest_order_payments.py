@@ -1,6 +1,11 @@
-import pandas as pd 
-from src.config import PATH, engine
+from typing import Optional
 
-def payments():
-    df = pd.read_csv(PATH/"olist_order_payments_dataset.csv")
-    df.to_sql("payments_raw", engine, if_exists = "append", index=False)
+import pandas as pd
+from sqlalchemy.engine import Engine
+
+from src.ingestion.base import DATASET_REGISTRY, ingest_csv
+
+
+def payments(engine: Optional[Engine] = None) -> pd.DataFrame:
+    filename, table_name = DATASET_REGISTRY["payments"]
+    return ingest_csv(filename, table_name, engine=engine)
